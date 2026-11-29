@@ -4,8 +4,10 @@ import path from "node:path";
 import express from "express";
 import { WebSocketServer } from "ws";
 import { handleConnect, handleMessage, handleClose, getStats } from "./router.js";
+import { startTcpGateway } from "../protocols/tcp/gateway.js";
 
 const PORT = 3000;
+const TCP_PORT = 4000; // raw TCP + CT1 text protocol (protocols/tcp/gateway.js)
 const ROOT = path.resolve(import.meta.dirname, ".."); // project root folder
 
 // ---- Express: serves the web pages ----
@@ -60,3 +62,6 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
   for (const ip of laptopIPs()) console.log(`  Phones open: http://${ip}:${PORT}`);
 });
+
+// ---- Plain TCP on a second port: same router, CT1 text protocol (member 3) ----
+startTcpGateway({ port: TCP_PORT, handleConnect, handleMessage, handleClose });
