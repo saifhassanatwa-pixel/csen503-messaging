@@ -519,6 +519,30 @@ function closeGroupDialog() {
   if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
 }
 
+// phone got its network back (e.g. airplane mode off): reconnect right away,
+// the old socket may look open but be dead
+window.addEventListener("online", () => {
+  if (state.everLoggedIn && !state.wantClose) reconnectNow();
+});
+window.addEventListener("offline", () => {
+  if (state.everLoggedIn) setConn("offline");
+});
+
+// back to the app after the phone was locked: reconnect if the socket died
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.everLoggedIn && !state.wantClose && !socketReady()) {
+    reconnectNow();
+  }
+});
+
+// drop the old socket and open a new one (outbox is resent after login)
+function reconnectNow() {
+  const old = state.socket;
+  state.socket = null; // so handleClose ignores the old one
+  if (old) { try { old.close(); } catch (e) {} }
+  openSocket();
+}
+
 // buttons
 $("login-form").addEventListener("submit", (e) => { e.preventDefault(); startSession("login", false); });
 $("register-btn").addEventListener("click", () => {
