@@ -529,12 +529,29 @@ $("demo-btn").addEventListener("click", () => startSession("login", true));
 $("send-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = $("message");
-  const text = input.value.trim();
-  if (!text) return;
+  const text = input.value;
+  if (!text.trim()) return; // don't send empty, but send the text exactly as typed
   sendChat(text);
   input.value = "";
+  growBox();
   input.focus();
 });
+
+// enter sends, shift+enter = new line
+$("message").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    $("send-form").requestSubmit();
+  }
+});
+
+// box gets taller with more lines
+function growBox() {
+  const box = $("message");
+  box.style.height = "auto";
+  box.style.height = box.scrollHeight + "px";
+}
+$("message").addEventListener("input", growBox);
 
 $("logout-btn").addEventListener("click", () => logoutToLogin(""));
 $("new-group-btn").addEventListener("click", openGroupDialog);

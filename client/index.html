@@ -9,6 +9,7 @@
 </head>
 <body>
 
+  <!-- login / register -->
   <main id="login-screen" class="screen">
     <h1>Team Chat</h1>
     <form id="login-form" autocomplete="off">
@@ -39,6 +40,7 @@
     </form>
   </main>
 
+  <!-- chats -->
   <div id="chat-screen" class="screen" hidden>
     <header>
       <span id="status-dot" class="dot offline"></span>
@@ -60,11 +62,12 @@
     <section id="log" aria-live="polite"></section>
 
     <form id="send-form" autocomplete="off">
-      <input id="message" placeholder="Type a message" disabled>
+      <textarea id="message" rows="1" placeholder="Type a message" disabled></textarea>
       <button type="submit" id="send-btn" disabled>Send</button>
     </form>
   </div>
 
+  <!-- new group popup -->
   <dialog id="group-dialog">
     <form id="group-form">
       <h2>New group</h2>
