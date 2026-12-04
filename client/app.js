@@ -121,6 +121,7 @@ function serverUrl() {
   return "";
 }
 
+// true while the socket is open
 function socketReady() {
   return state.socket !== null && state.socket.readyState === 1;
 }
@@ -298,16 +299,19 @@ function sendChat(text) {
   send(msg);
 }
 
+// ask the server to make a group
 function createGroup(name, members) {
   send(makeMessage({ type: "create_group", group: name, body: members.join(",") }));
   toast("Creating group " + name + "...");
 }
 
+// error text under the login form
 function showLoginError(text) {
   $("login-error").textContent = text;
   setLoginBusy(false);
 }
 
+// lock the login buttons while connecting
 function setLoginBusy(busy) {
   ["login-btn", "register-btn", "demo-btn"].forEach((id) => { $(id).disabled = busy; });
 }
@@ -348,11 +352,13 @@ function logoutToLogin(errorText) {
   showLoginError(errorText || "");
 }
 
+// show login or chat screen
 function showScreen(name) {
   $("login-screen").hidden = name !== "login";
   $("chat-screen").hidden = name !== "chat";
 }
 
+// go to the chat screen after login
 function enterChat() {
   $("me-name").textContent = state.me;
   $("demo-bar").hidden = !state.demo;
@@ -368,6 +374,7 @@ function setConn(status) {
 }
 
 let toastTimer = null;
+// small popup message for 3s
 function toast(text) {
   const el = $("toast");
   el.textContent = text;
@@ -423,6 +430,7 @@ function renderContacts() {
   updateTitle();
 }
 
+// name of the open chat above the log
 function updateTitle() {
   const key = state.current;
   let title = "Pick a chat";
@@ -445,6 +453,7 @@ function selectChat(key) {
   $("message").focus();
 }
 
+// redraw the open chat
 function renderLog() {
   const log = $("log");
   log.textContent = "";
@@ -484,6 +493,7 @@ function appendBubble(m) {
   $("log").appendChild(bubble);
 }
 
+// scroll to the newest message
 function scrollLog() {
   const log = $("log");
   log.scrollTop = log.scrollHeight;
@@ -514,6 +524,7 @@ function openGroupDialog() {
   if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
 }
 
+// close the new group popup
 function closeGroupDialog() {
   const dialog = $("group-dialog");
   if (dialog.close) dialog.close(); else dialog.removeAttribute("open");

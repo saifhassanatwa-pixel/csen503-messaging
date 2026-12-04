@@ -11,12 +11,15 @@
     messages: []
   };
 
+  // random message id
   function mid() { return Date.now() + "-" + Math.random().toString(36).slice(2, 8); }
 
+  // fake socket that acts like a real WebSocket
   window.createFakeSocket = function (protocol) {
     var me = "";
     var sock = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null };
 
+    // fill in missing fields
     function full(m) {
       return Object.assign({ type: "chat", id: "", from: "", to: "", group: "", ts: 0, body: "" }, m);
     }
@@ -39,6 +42,7 @@
       return true;
     }
 
+    // should this user see this message
     function visible(m) {
       return m.from === me || m.to === me || (m.group && db.groups.indexOf(m.group) >= 0);
     }
