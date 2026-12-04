@@ -1,8 +1,6 @@
-// metrics.js : live server statistics for monitoring and for the report (owner: member 4)
-// Member 1's server calls onConnect / onDisconnect / onMessage; the dashboard reads getStats().
-
+// metrics.js : live server statistics for the /metrics dashboard (owner: member 4)
 const startedAt = Date.now();
-const WINDOW_MS = 5000;                 // rates are averaged over the last 5 seconds
+const WINDOW_MS = 5000; // messages/s and bytes/s are averaged over the last 5 s
 
 let activeConnections = 0;
 let peakConnections = 0;
@@ -11,30 +9,31 @@ let totalBytes = 0;
 const connectionsByProtocol = { json: 0, text: 0 };
 const messagesByProtocol = { json: 0, text: 0 };
 const bytesByProtocol = { json: 0, text: 0 };
-const recent = [];                      // { time, bytes } of messages in the last WINDOW_MS
+const recent = []; // { time, bytes } of each message in the last 5 s
 let processingSum = 0;
 let processingCount = 0;
 
-// Drop entries older than the window, so rates only count recent traffic
+// Drops messages older than 5 s from the window
 function trimWindow(now) {
   while (recent.length && now - recent[0].time > WINDOW_MS) recent.shift();
 }
 
-// A client connected using protocol "json" or "text"
+// A client connected
 export function onConnect(protocol) {
   activeConnections++;
   peakConnections = Math.max(peakConnections, activeConnections);
   if (protocol in connectionsByProtocol) connectionsByProtocol[protocol]++;
 }
 
-// A client's socket closed
+// A client disconnected
 export function onDisconnect(protocol) {
   activeConnections = Math.max(0, activeConnections - 1);
-  if (protocol in connectionsByProtocol) connectionsByProtocol[protocol] = Math.max(0, connectionsByProtocol[protocol] - 1);
+  if (protocol in connectionsByProtocol) {
+    connectionsByProtocol[protocol] = Math.max(0, connectionsByProtocol[protocol] - 1);
+  }
 }
 
-// The server handled one chat message. bytes = size of the raw text on the wire,
-// processingMs = how long the server took to save and forward it (measured by member 1's router).
+// A chat message was handled: its protocol, size in bytes and server time in ms
 export function onMessage(protocol, bytes, processingMs) {
   const now = Date.now();
   totalMessages++;
@@ -51,12 +50,13 @@ export function onMessage(protocol, bytes, processingMs) {
   }
 }
 
-// Everything the dashboard shows, as one object
+// All numbers shown on the dashboard
 export function getStats() {
   const now = Date.now();
   trimWindow(now);
   const windowBytes = recent.reduce((sum, m) => sum + m.bytes, 0);
-  const avgSize = p => (messagesByProtocol[p] ? +(bytesByProtocol[p] / messagesByProtocol[p]).toFixed(1) : 0);
+  const avgSize = (p) =>
+    messagesByProtocol[p] ? +(bytesByProtocol[p] / messagesByProtocol[p]).toFixed(1) : 0;
   return {
     uptimeSeconds: Math.round((now - startedAt) / 1000),
     activeConnections,
