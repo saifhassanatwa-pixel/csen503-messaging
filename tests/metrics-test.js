@@ -1,11 +1,12 @@
+// metrics-test.js : check the counters without the real server, run with:  node tests/metrics-test.js
 import { onConnect, onDisconnect, onMessage, getStats } from "../server/metrics/metrics.js";
 
 onConnect("json");
 onConnect("text");
 onConnect("json");
-onDisconnect("json");
+onDisconnect("json");                                   // one json client leaves
 
-onMessage("json", 120, 2);
+onMessage("json", 120, 2);                              // a 120-byte json message the server handled in 2 ms
 onMessage("json", 110, 4);
 onMessage("text", 60, 3);
 

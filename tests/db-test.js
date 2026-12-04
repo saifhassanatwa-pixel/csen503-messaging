@@ -1,3 +1,4 @@
+// db-test.js : quick check that database.js works, run with:  node tests/db-test.js
 import { registerUser, checkLogin, saveMessage, markDelivered, getUndelivered, getHistory }
   from "../server/db/database.js";
 

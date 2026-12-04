@@ -1,15 +1,18 @@
+// groups-test.js : check group chat works without the real server, run with:  node tests/groups-test.js
 import { registerUser, getUndelivered } from "../server/db/database.js";
 import { createGroup, getGroups, getGroupMembers, sendToGroup } from "../server/groups.js";
 
+// Make sure the test users exist (fails quietly if they already do)
 for (const name of ["ali", "sara", "omar"]) registerUser(name, "1234");
 
-const groupName = "team-" + Date.now();
+const groupName = "team-" + Date.now();          // new name each run
 console.log("create group (true):", createGroup(groupName, "ali", ["sara", "omar"]));
 console.log("create same group again (false):", createGroup(groupName, "ali", []));
 console.log("group with unknown user (false):", createGroup(groupName + "x", "ali", ["nobody"]));
 console.log("members:", getGroupMembers(groupName));
 console.log("ali's groups include it:", getGroups("ali").includes(groupName));
 
+// Pretend sara is online and omar is offline
 const fakeSendTo = (user, msg) => {
   if (user === "sara") { console.log(`  -> delivered live to sara: "${msg.body}"`); return true; }
   return false;
