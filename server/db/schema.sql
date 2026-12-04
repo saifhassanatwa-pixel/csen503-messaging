@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS users (
   username      TEXT PRIMARY KEY,
   password_hash TEXT NOT NULL,
@@ -26,7 +25,6 @@ CREATE TABLE IF NOT EXISTS messages (
   body       TEXT NOT NULL,
   sent_at    INTEGER NOT NULL,
   protocol   TEXT,
-  -- a message goes to exactly one person OR one group, never both
   CHECK ((receiver IS NULL) <> (group_name IS NULL))
 );
 
