@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Team Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- login / register -->
+  <main id="login-screen" class="screen">
+    <h1>Team Chat</h1>
+    <form id="login-form" autocomplete="off">
+      <label for="username">Username</label>
+      <input id="username" required autocapitalize="none" autocorrect="off" spellcheck="false">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" required>
+
+      <label for="protocol">Protocol</label>
+      <select id="protocol">
+        <option value="json">JSON over WebSocket</option>
+        <option value="text">Text (CT1) over WebSocket</option>
+      </select>
+
+      <details>
+        <summary>Server address (optional)</summary>
+        <input id="server" placeholder="192.168.43.10:3000" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p class="hint">Leave empty when this page was opened from the chat server.</p>
+      </details>
+
+      <div class="row">
+        <button type="submit" id="login-btn">Login</button>
+        <button type="button" id="register-btn" class="secondary">Register</button>
+      </div>
+      <button type="button" id="demo-btn" class="link">Try demo mode (no server needed)</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- chats -->
+  <div id="chat-screen" class="screen" hidden>
+    <header>
+      <span id="status-dot" class="dot offline"></span>
+      <div class="who">
+        <strong id="me-name"></strong>
+        <span id="conn-text" class="muted"></span>
+      </div>
+      <button type="button" id="new-group-btn" class="small">+ Group</button>
+      <button type="button" id="logout-btn" class="small secondary">Logout</button>
+    </header>
+
+    <div id="demo-bar" hidden>
+      Demo mode: a fake server inside this page.
+      <button type="button" id="drop-btn" class="small secondary">Drop connection</button>
+    </div>
+
+    <nav id="contacts" aria-label="Chats"></nav>
+    <div id="chat-title">Pick a chat</div>
+    <section id="log" aria-live="polite"></section>
+
+    <form id="send-form" autocomplete="off">
+      <textarea id="message" rows="1" placeholder="Type a message" disabled></textarea>
+      <button type="submit" id="send-btn" disabled>Send</button>
+    </form>
+  </div>
+
+  <!-- new group popup -->
+  <dialog id="group-dialog">
+    <form id="group-form">
+      <h2>New group</h2>
+      <label for="group-name">Group name</label>
+      <input id="group-name" required pattern="[A-Za-z0-9_]+" title="Letters, numbers and _ only"
+             autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="hint">Members</p>
+      <div id="group-members"></div>
+      <div class="row">
+        <button type="submit">Create</button>
+        <button type="button" id="group-cancel" class="secondary">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" hidden></div>
+
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
