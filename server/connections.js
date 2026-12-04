@@ -1,35 +1,34 @@
+//server:  allow login on several devices
 import { load } from "./loader.js";
 import { protocols as fallbackProtocols } from "./fallbacks.js";
 
 const protocols = await load("../protocols/index.js", fallbackProtocols);
 
-// Online users: username -> WebSocket
 const users = new Map();
 
-// Registers a logged-in user; if the name is already online, the old socket is closed.
 export function addUser(name, socket) {
-  const old = users.get(name);
-  users.set(name, socket);
-  if (old && old !== socket) old.close(4000, "Logged in from another place");
+  if (!users.has(name)) users.set(name, new Set());
+  users.get(name).add(socket);
 }
 
-// Removes a user, but only if this exact socket is still the registered one.
 export function removeUser(name, socket) {
-  if (socket && users.get(name) !== socket) return false;
-  return users.delete(name);
+  const sockets = users.get(name);
+  if (!sockets || !sockets.delete(socket)) return false;
+  if (sockets.size > 0) return false;
+  users.delete(name);
+  return true;
 }
 
-// Returns the list of online usernames.
+
 export function onlineUsers() {
   return [...users.keys()];
 }
 
-// Returns the encode/decode module for "json" or "text".
+
 export function getProtocolFor(name) {
   return protocols.getProtocol(name);
 }
 
-// Encodes a message in this socket's own protocol and sends it; returns false on failure.
 export function sendToSocket(socket, msg) {
   if (socket.readyState !== 1) return false; // 1 = OPEN
   try {
@@ -41,13 +40,16 @@ export function sendToSocket(socket, msg) {
   }
 }
 
-// Sends a message to one user by name; returns false if that user is offline.
 export function sendTo(name, msg) {
-  const socket = users.get(name);
-  return socket ? sendToSocket(socket, msg) : false;
+  let sent = false;
+  for (const socket of users.get(name) ?? []) {
+    if (sendToSocket(socket, msg)) sent = true;
+  }
+  return sent;
 }
 
-// Sends a message to every online user.
 export function broadcast(msg) {
-  for (const socket of users.values()) sendToSocket(socket, msg);
+  for (const sockets of users.values()) {
+    for (const socket of sockets) sendToSocket(socket, msg);
+  }
 }
