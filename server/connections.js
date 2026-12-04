@@ -1,4 +1,4 @@
-import { load } from "./loader.js";
+ import { load } from "./loader.js";
 import { protocols as fallbackProtocols } from "./fallbacks.js";
 
 const protocols = await load("../protocols/index.js", fallbackProtocols);
