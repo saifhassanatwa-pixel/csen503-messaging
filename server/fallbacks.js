@@ -1,4 +1,4 @@
-// TEMPORARY stand-ins so the skeleton runs before teammates push their files.
+ // TEMPORARY stand-ins so the skeleton runs before teammates push their files.
 // They are only used when the real file does not exist yet.
 
 // ---- Protocols (Member 3 will provide protocols/index.js) ----
